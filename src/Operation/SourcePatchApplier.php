@@ -111,7 +111,6 @@ final class SourcePatchApplier
         }
 
         $overlap = $rightStart < $leftEnd
-            || ($right->span->isEmpty() && $rightStart > $leftStart && $rightStart < $leftEnd)
             || ($left->span->isEmpty() && $leftStart > $rightStart && $leftStart < $rightEnd);
 
         if ($overlap) {

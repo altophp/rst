@@ -1,13 +1,13 @@
 # Fixes
 
-`FixEngine` performs conservative source cleanup and returns changed bytes plus
-the exact patches. It never writes a file.
+Use `FixEngine` to tidy the source in memory. Preview the patches before saving.
 
 ```php
 use Alto\Rst\Fix\FixEngine;
 use Alto\Rst\Fix\FixOptions;
 use Alto\Rst\Profile\Profile;
 
+$input = "Read the guide.   \n";
 $result = new FixEngine()->fix(
     $input,
     new FixOptions(
@@ -22,15 +22,20 @@ $result = new FixEngine()->fix(
 
 $fixed = $result->bytes;
 $patches = $result->patches;
+
+echo json_encode($fixed);
 ```
 
-Fixes remove trailing whitespace and excess blank lines, and can insert safe
-separators after anchors or before directive bodies. Protected literal blocks,
-comments, tables, and directive content are not rewritten blindly.
+JSON makes the final line break visible.
 
-Default-role normalization is disabled because changing single-backtick text
-to an inline literal is a policy decision. Enable it only when the project
-defines that convention.
+```text
+"Read the guide.\n"
+```
 
-The result is reparsed. Inspect its parse result and patches before persistence.
-Use [Files](../editing/files.md) when the corrected bytes must replace a file.
+These options trim trailing spaces, keep up to two consecutive blank
+lines and add separators around anchors and directive bodies where needed.
+Set `normalizeDefaultRoleAsLiteral` to `true` if single backticks always
+mean inline code in your project.
+
+Use `$result->parseResult` to inspect the corrected document.
+[Files](../editing/files.md) explains how to save it.

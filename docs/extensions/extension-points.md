@@ -14,11 +14,7 @@ extension.
 | `formatterPasses()` | `FormatterPass` | Formatting under the parse guard |
 | `statisticsProviders()` | `StatisticsProvider` | Namespaced document metrics |
 
-```php
-$extended = $profile->withExtension($extension);
-```
-
-The returned profile is new. Later extensions replace handlers, passes, rules,
+`$profile->withExtension($extension)` returns a new profile. Later extensions replace handlers, passes, rules,
 or providers with the same normalized name.
 
 Directive body kinds declare whether content is parsed as blocks, preserved as

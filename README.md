@@ -133,8 +133,7 @@ targets, links, notes, citations, and substitutions resolve.
 - [Parsing](docs/parsing.md) and [Rendering](docs/rendering.md)
 - [Linting](docs/linting.md) and [Editing](docs/editing.md)
 - [Conversion](docs/conversion.md) and [References](docs/references.md)
-- [Extensions](docs/extensions.md), [Security](docs/security.md), and
-  [Errors](docs/errors.md)
+- [Extensions](docs/extensions.md) and [Security](docs/security.md)
 
 The [documentation index](docs/index.md) lists these pages in site navigation
 order and links their focused guides.

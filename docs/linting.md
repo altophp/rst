@@ -1,7 +1,7 @@
 # Linting
 
-The linter applies structural, source, and reference rules to an existing parse
-result. It reports problems and never changes input.
+Check the source of a guide before publishing it. The linter can flag
+extra spaces even when the rendered paragraph looks right.
 
 ```php
 use Alto\Rst\Lint\Linter;
@@ -9,7 +9,7 @@ use Alto\Rst\Lint\LintConfig;
 use Alto\Rst\Rst;
 use Alto\Rst\Source\Source;
 
-$source = Source::fromString($input);
+$source = Source::fromString("Read the guide.   \n");
 $parsed = Rst::symfony()->parse($source->bytes);
 
 $report = new Linter()->lint(
@@ -19,14 +19,23 @@ $report = new Linter()->lint(
     $parsed->references(),
     Rst::symfony()->profile(),
 );
+
+foreach ($report as $problem) {
+    echo $problem->code, "\n";
+}
+```
+
+The linter identifies the spaces at the end of the line.
+
+```text
+lint/trailing-whitespace
 ```
 
 Each `Problem` contains a severity, stable code, message, and optional source
 span. Parser problems and lint findings remain separate reports.
 
-Document rules need only the tree. Source rules also need original bytes.
-Context rules use the reference graph. Omitting optional inputs means rules
-that require those inputs cannot run.
+Document rules read the tree. Pass the original bytes for source rules and
+the reference graph for context rules.
 
 Continue with:
 
@@ -35,7 +44,7 @@ Continue with:
 - [Rules](linting/rules.md) to browse the built-in set.
 - [Custom rules](linting/custom.md) to add an application rule.
 
-## Public contract
+## Configure checks and fixes
 
 `Linter::lint(Document, LintConfig, ?Source, ?ReferenceGraph, ?Profile)` returns
 a `ProblemReport`. `LintConfig::recommended()` creates the built-in policy;

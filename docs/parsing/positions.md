@@ -5,15 +5,22 @@ stable for the lifetime of one parse result and do not count Unicode code
 points or display columns.
 
 ```php
-foreach ($result->problems() as $problem) {
-    if (null !== $problem->span) {
-        $bytes = substr(
-            $source,
-            $problem->span->start,
-            $problem->span->length,
-        );
-    }
-}
+use Alto\Rst\Rst;
+
+$source = "Café\n====\n\nWelcome.\n";
+$result = Rst::docutils()->parse($source);
+$span = $result->document()->children()[0]->span();
+
+echo substr($source, $span->start, $span->length);
+```
+
+The slice includes the heading and its body.
+
+```text
+Café
+====
+
+Welcome.
 ```
 
 Use positions only with the exact source that produced the parse result.

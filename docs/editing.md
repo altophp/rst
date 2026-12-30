@@ -1,8 +1,7 @@
 # Editing
 
-`Editor` plans typed changes against the exact `Source` and `ParseResult` that
-produced the selected node handles. With Composer's autoloader loaded, this
-example replaces one section body and appends a section:
+Replace the body of a section and append an appendix. Give `Editor` the
+source and the document tree parsed from those same bytes.
 
 ```php
 use Alto\Rst\Edit\Editor;
@@ -27,10 +26,9 @@ $rst = $editor->toRst();
 echo $rst;
 ```
 
-The output keeps the original heading and replaces only its body before
-appending the requested section:
+Both headings appear in the edited source.
 
-```rst
+```text
 Guide
 =====
 
@@ -45,7 +43,7 @@ Appendix
 `renameTarget()` updates one explicit target and its resolved local references
 as a transactional patch plan.
 
-Overlapping or ambiguous edits fail before changing the plan. After applying
+The editor checks for overlaps before updating the plan. After applying
 or saving edits, parse again and create an editor with the new handles.
 
 Continue with:
@@ -54,7 +52,7 @@ Continue with:
 - [Patches](editing/patches.md) to inspect exact byte changes and diffs.
 - [Files](editing/files.md) to save with conflict detection.
 
-## Public contract
+## Editor methods
 
 | Method | Purpose |
 | --- | --- |

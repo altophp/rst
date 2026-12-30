@@ -1,29 +1,33 @@
-# Projects
+# Convert a project
 
-`ProjectConverter` parses every RST source, builds one project reference map,
-then converts each document with that shared context. It never writes output.
+Convert linked RST files together so a reference to another document becomes
+a Markdown link to the right file.
 
 ```php
-use Alto\Rst\Convert\ConversionOptions;
 use Alto\Rst\Convert\ProjectConverter;
 use Alto\Rst\Profile\Profile;
 
-$result = new ProjectConverter()->convertDirectory(
-    __DIR__.'/docs',
-    Profile::symfony(),
-    ConversionOptions::symfony(),
-);
+$result = new ProjectConverter()->convertSources([
+    'guide/start.rst' => "Start\n=====\n\nSee :doc:`../settings`.\n",
+    'settings.rst' => "Settings\n========\n",
+], Profile::sphinx());
 
-foreach ($result->outputs() as $path => $markdown) {
-    // Review and persist through an application-owned workflow.
-}
+echo $result->outputs()['guide/start.md'];
 ```
 
-`convertSources()` accepts caller-supplied bytes keyed by project-relative RST
-path. Directory conversion discovers regular `.rst` files recursively and
-skips symbolic links.
+```markdown
+# Start
 
-The two-pass map resolves `:ref:` and `:doc:` links, including optional
-implicit section labels. The result keeps per-file parse, reference, and
-conversion diagnostics. See [Reports](reports.md) and
-[Project references](../references/projects.md).
+See [Settings](../settings.md).
+```
+
+The converter reads both documents before it rewrites links. It takes the
+link text from the title of `settings.rst` and keeps the path relative to
+`guide/start.md`. The [project reference map](../references/projects.md)
+resolves `:doc:` and `:ref:` across files.
+
+For sources on disk, use `convertDirectory($directory, Profile::sphinx())`.
+It finds regular `.rst` files recursively and skips symbolic links.
+An empty or unreadable project root raises `Alto\Rst\Exception\InvalidArgumentException`.
+Both methods return the generated files in memory. Check the
+[conversion reports](reports.md) before writing them to disk.

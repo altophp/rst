@@ -1,28 +1,38 @@
 # Rendering
 
-Use `Rst::toHtml()` for one direct result. Use `HtmlRenderer` with an existing
-parse result when another consumer already owns the document and source.
+Use `toHtml()` to render a string in one call. The selected profile
+recognizes the markup and the default [URL policy](rendering/policy.md)
+checks link destinations.
 
 ```php
 use Alto\Rst\Rst;
 
-$html = Rst::sphinx()->toHtml($source);
+echo Rst::sphinx()->toHtml("Read the **guide**.\n");
 ```
 
-Direct rendering parses with the selected profile, builds references, and
-emits HTML under the safe default policy.
+The renderer wraps the paragraph in HTML.
 
-When a parse result is already available:
+```html
+<p>Read the <strong>guide</strong>.</p>
+```
+
+## Reuse a parsed document
+
+If you already [parsed](parsing.md) a document for linting or editing, give
+`HtmlRenderer` the same source bytes, profile and reference graph.
 
 ```php
+use Alto\Rst\Rst;
 use Alto\Rst\Render\HtmlRenderer;
 use Alto\Rst\Render\RenderOptions;
 use Alto\Rst\Source\Source;
 
-$sourceObject = Source::fromString($source);
+$sourceObject = Source::fromString("Read the **guide**.\n");
+$rst = Rst::sphinx();
+$result = $rst->parse($sourceObject->bytes);
 $options = new RenderOptions(profile: $rst->profile());
 
-$html = new HtmlRenderer()->render(
+echo new HtmlRenderer()->render(
     $result->document(),
     $sourceObject,
     $options,
@@ -30,32 +40,12 @@ $html = new HtmlRenderer()->render(
 );
 ```
 
-The document and `Source` must describe the same bytes. Pass the graph when it
-has already been built so rendering does not repeat that work.
+Both calls produce the same paragraph.
 
-Continue with:
-
-- [HTML](rendering/html.md) for output behavior and safety guarantees.
-- [Policy](rendering/policy.md) before changing URL rules.
-
-## Public contract
-
-`HtmlRenderer::render()` accepts a `Document`, matching `Source`, optional
-`RenderOptions`, and an optional prebuilt `ReferenceGraph`.
-
-```php
-$html = $renderer->render(
-    $parsed->document(),
-    $source,
-    new RenderOptions(profile: $profile),
-    $parsed->references(),
-);
+```html
+<p>Read the <strong>guide</strong>.</p>
 ```
 
-`RenderOptions` contains `htmlPolicy` and an optional profile. Without a
-profile, only base directive behavior is available.
-
-`HtmlPolicy::safe()` allows HTTP, HTTPS, mail, telephone, relative, and
-fragment destinations. `withAllowedSchemes()` returns a policy with a complete
-replacement allowlist. `allowedSchemes()` and `isUrlAllowed()` expose the
-effective rule.
+Use `RenderOptions` to set `htmlPolicy` and `profile`. The profile enables
+handlers for directives such as Sphinx version notices. See
+[HTML](rendering/html.md) for a section with a link.

@@ -1,34 +1,51 @@
 # Files
 
-`RstFile` combines an opened source, parse result, editor, and the fingerprint
-captured when the file was read.
+Open a local guide with `RstFile` to edit and save it. This example uses a
+temporary copy so you can run it as written.
 
 ```php
 use Alto\Rst\File\RstFile;
 use Alto\Rst\Profile\Profile;
 
-$file = RstFile::open(__DIR__.'/guide.rst', Profile::symfony());
-$editor = $file->editor();
+$path = tempnam(sys_get_temp_dir(), 'guide');
+try {
+    file_put_contents($path, "Guide\n=====\n");
+    $file = RstFile::open($path, Profile::symfony());
+    $file->editor()->insertTopLevel("Installation\n============\n");
+    $file->save();
 
-// Plan edits with handles from $file->parsed().
-
-echo $file->diff()->toUnifiedString();
-$file->save();
+    echo file_get_contents($path);
+} finally {
+    unlink($path);
+}
 ```
+
+The saved file contains both headings.
+
+```text
+Guide
+=====
+
+Installation
+============
+```
+
+## Save changes
 
 `save()` compares the current file with the opening fingerprint, writes through
 a temporary file in the target directory, preserves permission bits, replaces
 the target atomically, and reparses the saved bytes.
 
-External changes raise `FileConflictException` without discarding pending
-edits. Symbolic links and non-regular targets are not replaced. `saveAs()`
-refuses an existing unopened target by default.
+Use `saveAs()` for a new path. By default, ALTO writes to regular files,
+preserves existing unopened targets and leaves symbolic links alone.
+[Security](../security.md) covers path permissions and backups.
 
-`SaveOptions` can explicitly alter compare-before-write or atomicity. The
-application remains responsible for path authorization, backups, and recovery.
-See [Security](../security.md) for caller responsibilities.
+## Handle concurrent edits
 
-After a conflict, preserve the pending diff, reopen the current file, and
-reapply the intended change to the new source. Review the new diff before
-saving. Disabling comparison to force a stale write can discard another
-editor's work.
+If another editor saves the file first, `save()` raises `FileConflictException`.
+Keep the pending diff, reopen the file and reapply your changes to the latest
+source. Review the new diff before saving.
+
+`FileReadException` and `FileWriteException` identify read and write errors.
+Catch `Alto\Rst\Exception\RstExceptionInterface` to handle all ALTO RST
+exceptions together. `SaveOptions` controls comparison and atomic replacement.

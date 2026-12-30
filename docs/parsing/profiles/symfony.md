@@ -1,21 +1,20 @@
 # Symfony
 
-Use the Symfony profile for Symfony and Symfony UX documentation conventions.
+Use Symfony for Symfony and Symfony UX guides. Its `class` role represents a PHP class.
 
 ```php
 use Alto\Rst\Rst;
 
-$rst = Rst::symfony();
-$result = $rst->parse($source);
-$html = $rst->toHtml($source);
+$source = "Use :class:`App\\\\Controller\\\\PostController`.\n";
+echo Rst::symfony()->toHtml($source);
 ```
 
-This profile includes the Sphinx and Docutils capabilities, then installs the
-Symfony extension. It adds Symfony documentation directives such as
-`configuration-block` and PHP-oriented roles used across Symfony documentation.
-Its `class` role follows Symfony's PHP convention instead of the Sphinx
-`py:class` alias.
+The renderer produces this HTML.
 
-Choose it when parsing, linting, formatting, or converting Symfony documentation.
-Use [Extensions](../../extensions.md) when an application needs additional
-trusted behavior.
+```html
+<p>Use <code>App\Controller\PostController</code>.</p>
+```
+
+This profile extends Sphinx with the Symfony [extension](../../extensions.md).
+It also supports `configuration-block`, `best-practice` and `screencast`.
+In the Sphinx profile, `class` refers to a Python class.

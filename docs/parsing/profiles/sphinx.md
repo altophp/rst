@@ -1,22 +1,24 @@
 # Sphinx
 
-Use the Sphinx profile for documentation that builds on Docutils with Sphinx
-directives, roles, and cross-document conventions.
+Use Sphinx to add version notices and cross-references to a Docutils document.
 
 ```php
 use Alto\Rst\Rst;
 
-$rst = Rst::sphinx();
-$result = $rst->parse($source);
-$html = $rst->toHtml($source);
+$source = ".. versionadded:: 2.0\n\n   You can now export a project.\n";
+echo Rst::sphinx()->toHtml($source);
 ```
 
-This profile includes the Docutils capabilities and adds syntax implemented for
-Sphinx documentation, including `toctree`, version notices, literal includes,
-highlighting, glossary and index constructs, cross-references, and Python domain
-roles.
+The renderer produces this HTML.
 
-Choose it for Sphinx-oriented projects that do not require Symfony's additional
-directives and PHP roles. ALTO RST supports the documented subset implemented by
-the package; it does not run Sphinx or claim compatibility with the complete
-Sphinx toolchain.
+```html
+<div class="version-note versionadded">
+<p>New in version 2.0</p>
+<p>You can now export a project.</p>
+</div>
+```
+
+The profile recognizes `toctree`, `literalinclude`, glossary and index
+entries, and Python domain roles. [Project references](../../references/projects.md)
+shows how to resolve links between documents. Use Sphinx itself to run
+the full documentation build.

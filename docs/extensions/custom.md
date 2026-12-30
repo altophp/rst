@@ -1,7 +1,6 @@
 # Custom extension
 
-This extension contributes one namespaced statistics provider and no syntax or
-rendering behavior.
+Count the nodes in a guide with a custom statistics provider.
 
 ```php
 use Alto\Rst\Extension\AbstractExtension;
@@ -10,6 +9,7 @@ use Alto\Rst\Extension\StatisticsProvider;
 use Alto\Rst\Node\Document;
 use Alto\Rst\Profile\Profile;
 use Alto\Rst\Source\Source;
+use Alto\Rst\Rst;
 
 final readonly class AcmeExtension extends AbstractExtension
 {
@@ -40,17 +40,26 @@ final readonly class NodeCount implements StatisticsProvider
     }
 }
 
+$source = Source::fromString("Guide\n=====\n\nWelcome.\n");
+$parsed = Rst::sphinx()->parse($source->bytes);
 $profile = Profile::sphinx()->withExtension(new AcmeExtension());
 $groups = new ExtensionStatistics()->collect(
     $parsed->document(),
     $source,
     $profile,
 );
+
+echo $groups['nodes']['count'];
+```
+
+The provider counts descendants of the document root.
+
+```text
+5
 ```
 
 Provider names become stable keys inside the extension statistics group. A
 provider returns only scalar values or `null` and receives immutable document,
 source, and profile inputs.
 
-Use a different contribution method only when the extension owns that
-behavior. See [Extension points](extension-points.md) for the complete map.
+See [Extension points](extension-points.md) for other ways to extend a profile.

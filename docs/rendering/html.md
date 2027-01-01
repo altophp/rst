@@ -13,7 +13,14 @@ Guide
 Read the `project site <https://example.com>`_.
 RST;
 
-$html = Rst::sphinx()->toHtml($source);
+echo Rst::sphinx()->toHtml($source);
+```
+
+```html
+<section id="guide">
+<h1>Guide</h1>
+<p>Read the <a href="https://example.com">project site</a>.</p>
+</section>
 ```
 
 Text and attributes are escaped. Hyperlinks resolve through the reference

@@ -1,13 +1,14 @@
 # Formatting
 
-`Formatter` normalizes selected layout while preserving document semantics. It
-returns changed bytes and patches without writing a file.
+Use `Formatter` to give every item in a list the same bullet marker.
+The result includes the formatted source and the patches that produced it.
 
 ```php
 use Alto\Rst\Format\FormatOptions;
 use Alto\Rst\Format\Formatter;
 use Alto\Rst\Profile\Profile;
 
+$input = "* Apples\n* Pears\n";
 $result = new Formatter()->format(
     $input,
     new FormatOptions(
@@ -18,25 +19,20 @@ $result = new Formatter()->format(
     ),
     Profile::symfony(),
 );
+
+echo $result->bytes;
 ```
 
-The formatter can normalize section adornments and bullet markers, align
-simple tables, and wrap eligible plain prose. It skips ambiguous Unicode title
-widths, structural list boundaries, complex tables, directives, literals,
-markup-heavy prose, and any candidate that changes the reparsed tree.
+The list now uses hyphens.
 
-Formatting is idempotent:
-
-```php
-$first = new Formatter()->format($input);
-$second = new Formatter()->format($first->bytes);
-
-assert([] === $second->patches);
+```text
+- Apples
+- Pears
 ```
 
-Extension passes use the same parse guard. See [Patches](patches.md) to preview
-the accepted changes.
+The formatter can also align simple tables, normalize heading markers
+and wrap plain prose. It reparses each proposed change to check that the
+document keeps its meaning. Running the formatter again on this result
+produces an empty patch list.
 
-`Formatter::format(string $bytes, ?FormatOptions, ?Profile)` returns a
-`FormatResult`. Formatting candidates pass a semantic reparse guard before
-their patches are accepted.
+Use [Patches](patches.md) to preview the changes before saving.

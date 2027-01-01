@@ -1,18 +1,17 @@
 # Installation
 
-Install ALTO RST in a PHP 8.4 or newer application, then render one document to
-verify the Composer autoloader and runtime.
-
-## Install the package
+ALTO RST runs entirely in PHP. Use PHP 8.4 or later with `ctype` enabled.
+The optional `mbstring` extension helps the formatter align titles and tables
+that contain non-ASCII characters.
 
 ```bash
 composer require alto/rst
 ```
 
-Core has no runtime Composer dependency. Python, docutils, and Sphinx are not
-used at runtime.
-
 ## Verify the installation
+
+Run `composer check-platform-reqs` to check your PHP environment.
+Save this example as `verify.php` next to `vendor/`.
 
 ```php
 <?php
@@ -24,7 +23,7 @@ use Alto\Rst\Rst;
 echo Rst::docutils()->toHtml("Ready\n=====\n");
 ```
 
-The command must print:
+Running `php verify.php` prints a section with one heading.
 
 ```html
 <section id="ready">
@@ -32,8 +31,4 @@ The command must print:
 </section>
 ```
 
-If Composer cannot resolve the package, verify the PHP version reported by
-`php -v` and the platform requirements reported by `composer check-platform-reqs`.
-
-Continue with [Getting started](getting-started.md) to select a profile and
-reuse the parsed result.
+When this works, continue with [Getting started](getting-started.md).

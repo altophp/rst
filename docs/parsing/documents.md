@@ -6,6 +6,9 @@ document exposes `descendants()` for source-order traversal.
 ```php
 use Alto\Rst\Node\Directive;
 use Alto\Rst\Node\DirectiveBodyKind;
+use Alto\Rst\Rst;
+
+$result = Rst::docutils()->parse(".. note::\n\n   Read the guide.\n");
 
 $document = $result->document();
 
@@ -13,9 +16,13 @@ foreach ($document->descendants() as $node) {
     if ($node instanceof Directive
         && DirectiveBodyKind::Blocks === $node->bodyKind
     ) {
-        $bodyNodes = $node->children();
+        echo count($node->children()), " block inside the note";
     }
 }
+```
+
+```text
+1 block inside the note
 ```
 
 Directive nodes always retain their raw body span. A profile can additionally

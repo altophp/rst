@@ -7,6 +7,9 @@ This document rule requires an Installation section:
 
 ```php
 use Alto\Rst\Lint\DocumentRule;
+use Alto\Rst\Lint\LintConfig;
+use Alto\Rst\Lint\Linter;
+use Alto\Rst\Rst;
 use Alto\Rst\Node\Document;
 use Alto\Rst\Node\Section;
 use Alto\Rst\Problem\Problem;
@@ -35,13 +38,24 @@ final readonly class InstallationSectionRule implements DocumentRule
         $problems->add(new Problem(
             ProblemSeverity::Warning,
             $this->code(),
-            'The document has no Installation section.',
+            'Add an Installation section.',
             $document->span(),
         ));
     }
 }
+
+$config = LintConfig::recommended()->withRule(new InstallationSectionRule());
+$document = Rst::docutils()->parse("Guide\n=====\n\nWelcome.\n")->document();
+
+foreach (new Linter()->lint($document, $config) as $problem) {
+    echo $problem->message, "\n";
+}
 ```
 
-Register it with `LintConfig::withRule()`. The rule must report findings through
-the collector, use a stable namespaced code, and never mutate the document.
-An extension can contribute the same rule through its `lintRules()` contract.
+The rule suggests a change to the author.
+
+```text
+Add an Installation section.
+```
+
+An extension can register the same rule through `lintRules()`.

@@ -1,26 +1,15 @@
 # Conversion
 
-ALTO RST converts RST to Markdown and a supported Markdown subset back to RST.
-Every conversion returns output plus a report of unsupported, lossy, or
-approximate mappings.
-
-| Input | API |
-| --- | --- |
-| Parsed RST document | `RstToMarkdown` |
-| Supported Markdown | `MarkdownReader` then `MarkdownToRst` |
-| RST documentation tree | `ProjectConverter` |
-
-Conversion does not hide fidelity gaps. A source construct without an exact
-target degrades conservatively and becomes a `ConversionIssue`.
-
-Continue with:
+Convert one document at a time or a whole project with links between
+pages. Each result includes the converted text and a report that points
+out any changes in meaning.
 
 - [To Markdown](conversion/to-markdown.md) to convert RST safely.
 - [To RST](conversion/to-rst.md) to convert supported Markdown.
-- [Projects](conversion/projects.md) when links cross file boundaries.
+- [Convert a project](conversion/projects.md) when links cross file boundaries.
 - [Reports](conversion/reports.md) before publishing migrated content.
 
-## Public contract
+## Conversion methods
 
 Conversion APIs return `ConversionResult`, which contains `output`, a
 `ConversionReport`, resolved-reference spans, and status helpers.

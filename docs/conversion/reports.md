@@ -1,15 +1,7 @@
-# Reports
+# Conversion reports
 
-Every conversion result exposes output and a `ConversionReport`. Treat the
-report as a migration work list, not as optional logging.
-
-```php
-$status = $result->status();
-$complete = $result->isComplete();
-$lossless = $result->isLossless();
-$exact = $result->isExact();
-$counts = $result->report->countsByKindAndConstruct();
-```
+Use `$result->status()` to decide which files need review before publishing.
+`$result->report->countsByKindAndConstruct()` groups the findings by syntax.
 
 | Issue kind | Meaning | Status |
 | --- | --- | --- |
@@ -24,9 +16,9 @@ Project results aggregate all file reports and keep parser, effective
 reference, and project-reference problems separate. Review those diagnostics
 even when conversion itself is exact.
 
-## Compare real outcomes
+## Compare four conversions
 
-With Composer's autoloader loaded, this script converts four bounded examples:
+Compare a heading, a command, a formula and a table of contents.
 
 ```php
 use Alto\Rst\Convert\ConversionOptions;
@@ -62,7 +54,7 @@ foreach ($inputs as $name => $input) {
 }
 ```
 
-The output is:
+Each line shows how much of the source survives the conversion.
 
 ```text
 Heading: exact; complete=yes; lossless=yes; exact=yes
@@ -71,6 +63,6 @@ Math: review; complete=yes; lossless=no; exact=no
 Project: blocked; complete=no; lossless=no; exact=no
 ```
 
-The math role loses mathematical semantics even though code text survives.
-The `toctree` needs project context; use [Project conversion](projects.md)
-with a project map instead of accepting a placeholder as a successful migration.
+The formula becomes code, so review how the target platform displays math.
+To resolve the `toctree` entries, [convert the project](projects.md)
+with the linked files available.

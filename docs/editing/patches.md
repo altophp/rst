@@ -1,14 +1,14 @@
 # Patches
 
-Fixing, formatting, and typed editing return byte-accurate `SourcePatch`
-values. A patch replaces one half-open range in the original input.
+Compare the original and revised versions of a paragraph before saving it.
+`Diff::between()` produces a unified diff with the file name on both sides.
 
 ```php
 use Alto\Rst\Operation\Diff;
 
 $diff = Diff::between(
-    $input,
-    $result->bytes,
+    "Read the guide.\n",
+    "Read the installation guide.\n",
     'guide.rst',
     'guide.rst',
 );
@@ -16,14 +16,22 @@ $diff = Diff::between(
 echo $diff->toUnifiedString();
 ```
 
-Patches are validated, sorted, and applied against the source generation that
-created them. Overlapping replacements raise `PatchConflictException`; an
-invalid range raises `SourcePatchException`.
+The diff marks the original line with `-` and its replacement with `+`.
 
-An editor exposes `patches()` and `toRst()`. Fix and format results expose
-their accepted patches together with changed bytes and reparsed state. Review
-the diff before writing user-authored documentation.
+```diff
+--- guide.rst
++++ guide.rst
+@@ -1,1 +1,1 @@
+-Read the guide.
++Read the installation guide.
+```
 
-Patches are not authorization. The application still decides which document
-and path may change. Continue with [Files](files.md) for conflict-safe
-persistence.
+## Inspect individual edits
+
+Each `SourcePatch` replaces a byte range in the original document. Use
+`patches()` on the editor or the `patches` property of a fix or format
+result to inspect each change.
+
+Keep patches with the source that produced them. Overlapping ranges raise
+`PatchConflictException` and invalid ranges raise `SourcePatchException`.
+See [Files](files.md) to save the edited document.

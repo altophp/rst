@@ -1,6 +1,6 @@
 # Configuration
 
-`LintConfig` is an immutable collection keyed by each rule's stable code.
+Choose two spaces for indentation and a line length of 100 characters.
 
 ```php
 use Alto\Rst\Lint\LintConfig;
@@ -11,6 +11,19 @@ $config = LintConfig::recommended()
     ->withoutRule('lint/american-english')
     ->withRule(new IndentationRule(2))
     ->withRule(new MaxLineLengthRule(100));
+
+foreach ($config->rules() as $rule) {
+    if ($rule instanceof IndentationRule || $rule instanceof MaxLineLengthRule) {
+        echo $rule->code(), "\n";
+    }
+}
+```
+
+The new settings apply to these rules.
+
+```text
+lint/indentation
+lint/max-line-length
 ```
 
 `withRule()` adds or replaces a rule with the same code. `withoutRule()`

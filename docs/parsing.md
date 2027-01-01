@@ -1,35 +1,31 @@
 # Parsing
 
-Use `parse()` when an application needs the document tree, problems, source
-positions, or references in addition to rendered output.
+Read the title of a guide and count its links. A single call to `parse()`
+gives you the document tree. ALTO builds the [reference graph](references.md)
+the first time you call `references()`.
 
 ```php
 use Alto\Rst\Rst;
 
+$source = "Guide\n=====\n\nRead Installation_.\n\n.. _Installation: https://example.com/install\n";
 $result = Rst::sphinx()->parse($source);
+$section = $result->document()->children()[0];
 
-$document = $result->document();
-$parserProblems = $result->problems();
-$references = $result->references();
+echo $section->title->text->text, "\n";
+echo count($result->references()->references()), " link\n";
 ```
 
-`ParseResult::references()` is lazy. Parsing does not build the graph until a
-caller requests it. Parser recovery problems and reference-resolution problems
-remain separate reports.
+The section title and the link count come from the same source.
 
-```php
-foreach ($result->problems() as $problem) {
-    echo $problem->code.': '.$problem->message."\n";
-}
-
-foreach ($result->references()->problems() as $problem) {
-    echo $problem->code.': '.$problem->message."\n";
-}
+```text
+Guide
+1 link
 ```
 
-Malformed input recovers into typed problems while retaining source text. A
-consumer can decide which problem severities block rendering, conversion, or
-persistence.
+`$result->problems()` reports issues in the document structure.
+`$result->references()->problems()` reports issues such as a link to a
+missing target. Each report lets you inspect the message, severity and
+source position before deciding what to publish.
 
 Continue with the guide that matches the information you need:
 
@@ -37,7 +33,7 @@ Continue with the guide that matches the information you need:
 - [Documents](parsing/documents.md) traverses the parsed object model.
 - [Positions](parsing/positions.md) relates nodes and problems to source bytes.
 
-## Public contract
+## Parser methods
 
 `Rst` combines a profile with the parser and renderer entry points.
 

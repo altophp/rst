@@ -3,14 +3,6 @@
 A profile defines the directives, roles, handlers, and extension behavior
 available during parsing and later operations.
 
-```php
-use Alto\Rst\Rst;
-
-$docutils = Rst::docutils();
-$sphinx = Rst::sphinx();
-$symfony = Rst::symfony();
-```
-
 | Profile | Use for |
 | --- | --- |
 | [Docutils](profiles/docutils.md) | Portable reStructuredText. |

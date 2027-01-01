@@ -7,11 +7,20 @@ relative references and fragments.
 ```php
 use Alto\Rst\Render\HtmlPolicy;
 use Alto\Rst\Render\RenderOptions;
+use Alto\Rst\Rst;
+
+$source = "Read the `guide <https://example.com>`_.";
 
 $policy = HtmlPolicy::safe()->withAllowedSchemes('https', 'mailto');
 $options = new RenderOptions(htmlPolicy: $policy);
 
-$html = $rst->toHtml($source, $options);
+echo Rst::docutils()->toHtml($source, $options);
+```
+
+The policy allows this HTTPS link.
+
+```html
+<p>Read the <a href="https://example.com">guide</a>.</p>
 ```
 
 `withAllowedSchemes()` replaces the complete allowlist and returns a new
